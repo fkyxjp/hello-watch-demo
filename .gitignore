@@ -1,0 +1,7 @@
+.DS_Store
+DerivedData/
+build/
+build-output/
+HelloWatch-demo.zip
+xcuserdata/
+*.xcuserstate

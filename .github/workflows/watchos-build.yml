@@ -1,0 +1,82 @@
+name: Build Hello Watch
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watchos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile watchOS demo
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show Apple toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          mkdir -p build-output
+
+      - name: Build for Apple Watch Simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project HelloWatch.xcodeproj \
+            -scheme HelloWatch \
+            -configuration Debug \
+            -sdk watchsimulator \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath DerivedData/Simulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build-output/simulator-build.log
+
+      - name: Build for Apple Watch hardware without signing
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project HelloWatch.xcodeproj \
+            -scheme HelloWatch \
+            -configuration Release \
+            -sdk watchos \
+            -destination 'generic/platform=watchOS' \
+            -derivedDataPath DerivedData/Device \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build-output/device-build.log
+
+      - name: Package simulator app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            DerivedData/Simulator/Build/Products/Debug-watchsimulator/HelloWatch.app \
+            build-output/HelloWatch-simulator.zip
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## Hello Watch compiled successfully
+          - Simulator build: passed.
+          - Apple Watch hardware build (unsigned): passed.
+          - The simulator app and both build logs are attached as artifacts.
+          - Simulator launch, screen rendering, signing and installation on a real Apple Watch are still unverified.
+          - This simulator app cannot be installed on a real watch. TestFlight distribution requires a signed distribution build.
+          SUMMARY
+
+      - name: Upload build output and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: HelloWatch-build-output
+          path: build-output/
+          if-no-files-found: warn
+          retention-days: 7
