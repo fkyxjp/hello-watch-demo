@@ -9,7 +9,9 @@
 - 已创建 Swift 源码、Xcode 工程与共享运行 Scheme。
 - 已加入 GitHub Actions：编译模拟器版本和未签名的真机版本，保留构建日志。
 - 在 Windows 上检查工程文件引用、Info.plist 与 Scheme XML。
-- **尚未经过 Xcode 编译、模拟器运行或真机安装。** 当前 Windows 环境没有 Apple watchOS SDK。
+- **2026-12-02：首次云端 Xcode 构建成功**，模拟器 Debug 版本与未签名的真机 Release 版本均已通过。
+- [查看通过的构建与日志](https://github.com/fkyxjp/hello-watch-demo/actions/runs/46836453300)。
+- **尚未验证模拟器运行、屏幕显示或真机安装。** 当前 Windows 本机没有 Apple watchOS SDK。
 - 本 Demo 验证目标是「源码 → 编译 → 安装 → 显示文字」；股票行情接入留到这条路径跑通后。
 
 ## 在 Mac 上运行
